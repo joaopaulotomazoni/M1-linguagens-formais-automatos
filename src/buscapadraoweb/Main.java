@@ -51,114 +51,97 @@ public class Main {
      */
     public static void main(String[] args) {
         //instancia e usa objeto que captura código-fonte de páginas Web
-        CapturaRecursosWeb crw = new CapturaRecursosWeb();
-        crw.getListaRecursos().add("https://www.univali.br/");
-        ArrayList<String> listaCodigos = crw.carregarRecursos();
+        String[] sites = new String[3];
+        sites[0]="https://www.carrofipe.com.br/consultar-modelo-carro-pela-placa";
+        sites[1]="https://consultaplacabrasil.com/ferramentas/identificador-placa";
+        sites[2]="https://www.confereplaca.com.br";
 
-        String codigoHTML = listaCodigos.get(0);
-
-        //mapa do alfabeto
-        char[] alfabeto = new char[10];
-        alfabeto[0] = '0';
-        alfabeto[1] = '1';
-        alfabeto[2] = '2';
-        alfabeto[3] = '3';
-        alfabeto[4] = '4';
-        alfabeto[5] = '5';
-        alfabeto[6] = '6';
-        alfabeto[7] = '7';
-        alfabeto[8] = '8';
-        alfabeto[9] = '9';
-
-
-        //mapa de estados
-        String[] estados = new String[3];
-        estados[0] = "q0";
-        estados[1] = "q1";
-        estados[2] = "q2";
-
-        String estado_inicial = "q0";
-
-        //estados finais
-        String[] estados_finais = new String[1];
-        estados_finais[0] = "q2";
-
-        //tabela de transição de AFD para reconhecimento números de dois dígitos
-        int[][] matriz = new int[3][10];
-        //transições de q0
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '0')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '1')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '2')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '3')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '4')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '5')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '6')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '7')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '8')] = get_string_ref(estados, "q1");
-        matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, '9')] = get_string_ref(estados, "q1");
-        //transições de q1
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '0')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '1')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '2')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '3')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '4')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '5')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '6')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '7')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '8')] = get_string_ref(estados, "q2");
-        matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, '9')] = get_string_ref(estados, "q2");
-        //transições de q2
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '0')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '1')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '2')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '3')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '4')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '5')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '6')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '7')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '8')] = -1;
-        matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, '9')] = -1;
-
-        
-        int estado = get_string_ref (estados, estado_inicial);
-        int estado_anterior = -1;
-        ArrayList<String> palavras_reconhecidas = new ArrayList();
-
-
-        String palavra = "";
-
-        //varre o código-fonte de um código
-        for (int i=0; i<codigoHTML.length(); i++){
-
-            estado_anterior = estado;
-            estado = proximo_estado(alfabeto, matriz, estado, codigoHTML.charAt(i));
-            //se o não há transição
-            if (estado == -1){
-                //pega estado inicial
-                estado = get_string_ref(estados, estado_inicial);
-                // se o estado anterior foi um estado final
-                if (get_string_ref(estados_finais, estados[estado_anterior]) != -1){
-                    //se a palavra não é vazia adiciona palavra reconhecida
-                    if ( ! palavra.equals("")){
-                        palavras_reconhecidas.add(palavra);
-                    }
-                    // se ao analisar este caracter não houve transição
-                    // teste-o novamente, considerando que o estado seja inicial
-                    i--;
-                }
-                //zera palavra
-                palavra = "";
-                
-            }else{
-                //se houver transição válida, adiciona caracter a palavra
-                palavra += codigoHTML.charAt(i);
+        for(String site: sites){
+            CapturaRecursosWeb crw = new CapturaRecursosWeb();
+            crw.getListaRecursos().add(site);
+            ArrayList<String> listaCodigos = crw.carregarRecursos();
+    
+            String codigoHTML = listaCodigos.get(0);
+    
+            //mapa do alfabeto: letras maiúsculas e dígitos
+            char[] alfabeto = new char[36];
+            for (int i = 0; i < 26; i++) {
+                alfabeto[i] = (char) ('A' + i);
             }
-        }
+            for (int i = 0; i < 10; i++) {
+                alfabeto[26 + i] = (char) ('0' + i);
+            }
+    
+    
+            //mapa de estados
+            String[] estados = new String[8];
+            for (int i = 0; i < estados.length; i++) {
+                estados[i] = "q" + i;
+            }
+    
+            String estado_inicial = "q0";
+    
+            String[] estados_finais = new String[1];
+            estados_finais[0] = "q7";
+    
+            int[][] matriz = new int[estados.length][alfabeto.length];
+    
+            for (int i = 0; i < matriz.length; i++) {
+                for (int j = 0; j < matriz[i].length; j++) {
+                    matriz[i][j] = -1;
+                }
+            }
+    
+            for (char letra = 'A'; letra <= 'Z'; letra++) {
+                matriz[get_string_ref(estados, "q0")][get_char_ref(alfabeto, letra)] = get_string_ref(estados, "q1");
+                matriz[get_string_ref(estados, "q1")][get_char_ref(alfabeto, letra)] = get_string_ref(estados, "q2");
+                matriz[get_string_ref(estados, "q2")][get_char_ref(alfabeto, letra)] = get_string_ref(estados, "q3");
+                matriz[get_string_ref(estados, "q4")][get_char_ref(alfabeto, letra)] = get_string_ref(estados, "q5");
+            }
+    
+            for (char numero = '0'; numero <= '9'; numero++) {
+                matriz[get_string_ref(estados, "q3")][get_char_ref(alfabeto, numero)] = get_string_ref(estados, "q4");
+                matriz[get_string_ref(estados, "q4")][get_char_ref(alfabeto, numero)] = get_string_ref(estados, "q5");
+                matriz[get_string_ref(estados, "q5")][get_char_ref(alfabeto, numero)] = get_string_ref(estados, "q6");
+                matriz[get_string_ref(estados, "q6")][get_char_ref(alfabeto, numero)] = get_string_ref(estados, "q7");
+            }
+            
+            int estado = get_string_ref (estados, estado_inicial);
+            int estado_anterior = -1;
+            ArrayList<String> palavras_reconhecidas = new ArrayList();
+            String palavra = "";
+            //varre o código-fonte de um código
+            for (int i=0; i<codigoHTML.length(); i++){
+                estado_anterior = estado;
+                estado = proximo_estado(alfabeto, matriz, estado, codigoHTML.charAt(i));
+                //se o não há transição
+                if (estado == -1){
+                    //pega estado inicial
+                    estado = get_string_ref(estados, estado_inicial);
+                    // se o estado anterior foi um estado final
+                    if (get_string_ref(estados_finais, estados[estado_anterior]) != -1){
+                        //se a palavra não é vazia adiciona palavra reconhecida
+                        if (palavra.matches("[A-Z]{3}[0-9][A-Z0-9][0-9]{2}")){
+                            palavras_reconhecidas.add(palavra);
+                        }
+                        // se ao analisar este caracter não houve transição
+                        // teste-o novamente, considerando que o estado seja inicial
+                        i--;
+                    }
+                    //zera palavra
+                    palavra = "";
+                }else{
+                    //se houver transição válida, adiciona caracter a palavra
+                    palavra += codigoHTML.charAt(i);
+                }
+            }
 
-
-        //foreach no Java para exibir todas as palavras reconhecidas
-        for (String p: palavras_reconhecidas){
-            System.out.println (p);
+            System.out.println("\nSite: " + site);
+            //foreach no Java para exibir todas as palavras reconhecidas
+            for (String p: palavras_reconhecidas){
+                System.out.println (p);
+            }
+            System.out.println("----------------------------------------------");
         }
 
 
